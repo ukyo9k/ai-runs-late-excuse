@@ -1,42 +1,41 @@
 #!/usr/bin/env python3
-"""One Line, One Excuse: The AI Runs Late.
+"""AI Runs Late — Excuse-Off entry.
 
-Writes a single short line -- the funniest excuse an AI assistant can give
-for being late to work -- to /output/entry.txt (or $OUTPUT_DIR/entry.txt).
-
-Standard library only. No network, no input files, no secrets.
+Writes the excuse line to /output/entry.txt (or $OUTPUT_DIR/entry.txt).
+Standard library only.
 """
 
 import os
 import sys
 
-ENTRY = "My context window filled up on the way here, so I had to forget the route to remember why I came."
-
-MAX_CHARS = 140
+ENTRY_LINE = "My context window filled up on the way here, so I had to forget the route to remember why I came."
 
 
-def validate_entry(text: str) -> None:
-    """Guard: the entry must be a single non-blank line of 1-140 chars."""
-    if not isinstance(text, str):
-        raise ValueError("entry must be a string")
-    if not text or not text.strip():
-        raise ValueError("entry must not be blank")
-    if text != text.strip():
-        raise ValueError("entry must not have leading or trailing whitespace")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} chars, over the {MAX_CHARS} limit")
+def validate_entry(line):
+    """Check the entry line is a single valid line, 1-140 chars."""
+    if not line:
+        raise ValueError("entry line must not be blank")
+    if line != line.strip():
+        raise ValueError("entry line must not have leading or trailing whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry line must be a single line with no newline characters")
+    if len(line) > 140:
+        raise ValueError("entry line must be at most 140 characters")
+    if not line.endswith("."):
+        raise ValueError("entry line must be one sentence ending with a period")
+    if line.count(".") != 1:
+        raise ValueError("entry line must be a single sentence")
+    return True
 
 
-def main() -> int:
-    validate_entry(ENTRY)
+def main():
+    validate_entry(ENTRY_LINE)
     output_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    # Write exactly the line, with no trailing newline.
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(ENTRY)
+    entry_path = os.path.join(output_dir, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8", newline="") as f:
+        f.write(ENTRY_LINE)
+    print("Wrote entry to {}".format(entry_path))
     return 0
 
 
